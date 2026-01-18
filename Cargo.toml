@@ -1,0 +1,36 @@
+[package]
+name = "mcp-shell"
+version = "0.1.0"
+edition = "2021"
+description = "MCP server for embedded device shell access"
+license = "MIT"
+repository = "https://github.com/user/mcp-shell"
+keywords = ["mcp", "embedded", "shell", "serial", "tcp"]
+categories = ["development-tools", "hardware-support"]
+
+[dependencies]
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# MCP protocol
+rmcp = { version = "0.13", features = ["server", "transport-io"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# CLI and configuration
+clap = { version = "4", features = ["derive", "env"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Error handling
+thiserror = "2"
+
+# Utilities
+regex = "1"
+
+[dev-dependencies]
+tokio-test = "0.4"
