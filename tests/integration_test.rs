@@ -6,7 +6,6 @@ use tokio::net::TcpListener;
 use mcp_shell::connection::tcp::TcpConnection;
 use mcp_shell::connection::Connection;
 use mcp_shell::handler::Handler;
-use mcp_shell::log_buffer::new_shared_log_buffer;
 
 /// Mock TCP server that simulates a device shell
 async fn start_mock_server(port: u16) -> TcpListener {
@@ -159,51 +158,6 @@ async fn test_command_timeout() {
     assert!(result.is_err(), "Should timeout");
 
     server_handle.abort();
-}
-
-#[tokio::test]
-async fn test_log_buffer() {
-    let buffer = new_shared_log_buffer();
-
-    // Push some logs
-    {
-        let mut buf = buffer.lock().await;
-        buf.push("Log line 1".to_string());
-        buf.push("Log line 2".to_string());
-        buf.push("Log line 3".to_string());
-    }
-
-    // Read logs
-    {
-        let buf = buffer.lock().await;
-        let logs = buf.read(Some(2));
-        assert_eq!(logs.len(), 2);
-        assert_eq!(logs[0], "Log line 1");
-        assert_eq!(logs[1], "Log line 2");
-    }
-
-    // Read and clear
-    {
-        let mut buf = buffer.lock().await;
-        let logs = buf.read_and_clear(Some(10));
-        assert_eq!(logs.len(), 3);
-        assert!(buf.is_empty());
-    }
-}
-
-#[tokio::test]
-async fn test_log_buffer_limits() {
-    let buffer = new_shared_log_buffer();
-
-    // Push more than MAX_LINES (1000)
-    {
-        let mut buf = buffer.lock().await;
-        for i in 0..1100 {
-            buf.push(format!("Log line {}", i));
-        }
-        // Should only keep last 1000
-        assert!(buf.len() <= 1000);
-    }
 }
 
 #[tokio::test]

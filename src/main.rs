@@ -8,7 +8,6 @@ use tracing_subscriber::EnvFilter;
 use mcp_shell::config::Config;
 use mcp_shell::connection::tcp::TcpConnection;
 use mcp_shell::handler::Handler;
-use mcp_shell::log_buffer::new_shared_log_buffer;
 use mcp_shell::tools::ShellTools;
 
 #[tokio::main]
@@ -39,11 +38,8 @@ async fn main() {
         }
     };
 
-    // Create log buffer
-    let log_buffer = new_shared_log_buffer();
-
     // Create MCP server
-    let shell_tools = ShellTools::new(handler, log_buffer);
+    let shell_tools = ShellTools::new(handler);
 
     // Run MCP server with stdio transport
     info!("Starting MCP server...");
