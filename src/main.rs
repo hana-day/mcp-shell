@@ -1,6 +1,7 @@
 use clap::Parser;
 use rmcp::transport::stdio;
 use rmcp::ServiceExt;
+use tokio::signal;
 use tracing::{error, info};
 use tracing_subscriber::EnvFilter;
 
@@ -56,6 +57,17 @@ async fn main() {
     };
 
     info!("MCP server running");
+
+    // Get cancellation token before moving service
+    let cancel_token = service.cancellation_token();
+
+    // Spawn Ctrl+C handler
+    tokio::spawn(async move {
+        if signal::ctrl_c().await.is_ok() {
+            info!("Received Ctrl+C, shutting down...");
+            cancel_token.cancel();
+        }
+    });
 
     // Wait for service to complete
     if let Err(e) = service.waiting().await {
