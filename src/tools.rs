@@ -50,6 +50,38 @@ impl ShellTools {
 
 #[tool_router(router = tool_router)]
 impl ShellTools {
+    #[tool(description = "Connect to the device. Uses the host and port specified in CLI arguments.")]
+    async fn connect(&self) -> Result<CallToolResult, McpError> {
+        let handler = self.handler.lock().await;
+
+        match handler.connect().await {
+            Ok(msg) => Ok(CallToolResult::success(vec![Content::text(msg)])),
+            Err(e) => Ok(CallToolResult::error(vec![Content::text(e.to_string())])),
+        }
+    }
+
+    #[tool(description = "Disconnect from the device.")]
+    async fn disconnect(&self) -> Result<CallToolResult, McpError> {
+        let handler = self.handler.lock().await;
+
+        match handler.disconnect().await {
+            Ok(msg) => Ok(CallToolResult::success(vec![Content::text(msg)])),
+            Err(e) => Ok(CallToolResult::error(vec![Content::text(e.to_string())])),
+        }
+    }
+
+    #[tool(description = "Get the current connection status.")]
+    async fn get_connection_status(&self) -> Result<CallToolResult, McpError> {
+        let handler = self.handler.lock().await;
+
+        let status = if handler.is_connected().await {
+            format!("Connected to {}", handler.get_connection_info())
+        } else {
+            "Not connected".to_string()
+        };
+
+        Ok(CallToolResult::success(vec![Content::text(status)]))
+    }
 
     #[tool(description = "Execute a command on the device shell and return the response")]
     async fn execute_command(
@@ -91,7 +123,7 @@ impl ShellTools {
 impl ServerHandler for ShellTools {
     fn get_info(&self) -> ServerInfo {
         ServerInfo {
-            instructions: Some("MCP server for embedded device shell access. Use execute_command to send commands and read_event_logs to get background logs.".into()),
+            instructions: Some("MCP server for embedded device shell access. Use connect to establish connection, execute_command to send commands and read_event_logs to get background logs.".into()),
             capabilities: ServerCapabilities::builder().enable_tools().build(),
             ..Default::default()
         }

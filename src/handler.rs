@@ -13,6 +13,8 @@ pub struct Handler {
     connection: Arc<Mutex<Box<dyn Connection>>>,
     prompt_regex: Regex,
     timeout_ms: u64,
+    host: String,
+    port: u16,
 }
 
 impl Handler {
@@ -20,6 +22,8 @@ impl Handler {
         connection: Box<dyn Connection>,
         prompt_pattern: &str,
         timeout_ms: u64,
+        host: String,
+        port: u16,
     ) -> Result<Self, ShellError> {
         let prompt_regex = Regex::new(prompt_pattern)
             .map_err(|e| ShellError::Connection(format!("Invalid prompt pattern: {}", e)))?;
@@ -28,12 +32,36 @@ impl Handler {
             connection: Arc::new(Mutex::new(connection)),
             prompt_regex,
             timeout_ms,
+            host,
+            port,
         })
     }
 
-    pub async fn connect(&self) -> Result<(), ShellError> {
+    pub async fn connect(&self) -> Result<String, ShellError> {
         let mut conn = self.connection.lock().await;
-        conn.connect().await
+        if conn.is_connected() {
+            return Ok(format!("Already connected to {}:{}", self.host, self.port));
+        }
+        conn.connect().await?;
+        Ok(format!("Connected to {}:{}", self.host, self.port))
+    }
+
+    pub async fn disconnect(&self) -> Result<String, ShellError> {
+        let mut conn = self.connection.lock().await;
+        if !conn.is_connected() {
+            return Ok("Not connected".to_string());
+        }
+        conn.close().await?;
+        Ok(format!("Disconnected from {}:{}", self.host, self.port))
+    }
+
+    pub fn get_connection_info(&self) -> String {
+        format!("{}:{}", self.host, self.port)
+    }
+
+    pub async fn is_connected(&self) -> bool {
+        let conn = self.connection.lock().await;
+        conn.is_connected()
     }
 
     pub async fn execute_command(&self, command: &str) -> Result<String, ShellError> {

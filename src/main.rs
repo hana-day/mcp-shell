@@ -24,21 +24,20 @@ async fn main() {
     // Create connection
     let connection = TcpConnection::new(config.host.clone(), config.port);
 
-    // Create handler
-    let handler = match Handler::new(Box::new(connection), &config.prompt, config.timeout_ms) {
+    // Create handler (no auto-connect, AI will call connect tool explicitly)
+    let handler = match Handler::new(
+        Box::new(connection),
+        &config.prompt,
+        config.timeout_ms,
+        config.host.clone(),
+        config.port,
+    ) {
         Ok(h) => h,
         Err(e) => {
             error!("Failed to create handler: {}", e);
             return;
         }
     };
-
-    // Connect to target device
-    if let Err(e) = handler.connect().await {
-        error!("Failed to connect to device: {}", e);
-        return;
-    }
-    info!("Connected to {}:{}", config.host, config.port);
 
     // Create log buffer
     let log_buffer = new_shared_log_buffer();
