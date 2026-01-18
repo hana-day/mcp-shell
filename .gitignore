@@ -1,3 +1,6 @@
 /target
 
 /.tmp
+
+CLAUDE.md
+.claude/
