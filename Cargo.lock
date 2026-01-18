@@ -440,6 +440,7 @@ dependencies = [
  "clap",
  "regex",
  "rmcp",
+ "schemars",
  "serde",
  "serde_json",
  "thiserror",
